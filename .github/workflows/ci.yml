@@ -1,0 +1,37 @@
+name: DevOps Lab 5 CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: test_app
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '20'
+      - run: node --version
+      - run: npm test
+
+  build:
+    name: build_app
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '20'
+      - run: npm run build
+      - run: ls -la dist
+      - name: Save build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: devops-lab5-${{ github.sha }}
+          path: dist/
+          retention-days: 7
